@@ -59,13 +59,23 @@ class Auth extends CI_Controller
 			redirect('register');
 		}
 
+		$this->db->trans_begin();
 		$inserted = $this->db->insert('users', array(
 			'name' => trim($this->input->post('name', TRUE)),
 			'email' => $email,
 			'password' => password_hash($this->input->post('password'), PASSWORD_DEFAULT)
 		));
 
-		if (!$inserted) {
+		$user_id = $this->db->insert_id();
+		$profile_inserted = $inserted && $this->db->insert('mahasiswa', array(
+			'user_id' => $user_id,
+			'nim' => '',
+			'nama' => trim($this->input->post('name', TRUE)),
+			'email' => $email
+		));
+
+		if (!$profile_inserted || $this->db->trans_status() === FALSE || !$this->db->trans_commit()) {
+			$this->db->trans_rollback();
 			show_error('Registrasi gagal disimpan. Silakan coba lagi.', 500);
 		}
 

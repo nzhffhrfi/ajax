@@ -13,3 +13,16 @@ CREATE TABLE IF NOT EXISTS users (
 	reset_expires_at DATETIME DEFAULT NULL,
 	created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS mahasiswa (
+	id INT AUTO_INCREMENT PRIMARY KEY,
+	user_id INT NOT NULL UNIQUE,
+	nim VARCHAR(20) NOT NULL DEFAULT '',
+	nama VARCHAR(100) NOT NULL,
+	email VARCHAR(100) NOT NULL,
+	CONSTRAINT fk_mahasiswa_user
+		FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+INSERT IGNORE INTO mahasiswa (user_id, nim, nama, email)
+SELECT id, '', name, email FROM users;
